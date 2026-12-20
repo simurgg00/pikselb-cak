@@ -41,7 +41,7 @@ var TIERS = [
 var TIER_ICON = { 1: 'Gül', 2: 'Parmak kalp', 3: 'Parfüm', 4: 'Donut', 5: 'Çay' }; // gift-images.js içinde resmi olanlar
 var CUT_SECONDS = { 16: 2.2, 32: 3, 64: 4, 128: 4.8, 256: 5.4 }; // bir fotoğrafın kesilme süresi
 var HOLD_SECONDS = 2.8;   // fotoğraf bitince ekranda kalma süresi
-var RECENT_SECONDS = 10;  // aynı kişi sadece yorumla tekrar sıraya girmesin (test için 10sn)
+var RECENT_SECONDS = 60;  // aynı kişi sadece yorumla tekrar sıraya girmesin
 var MAX_QUEUE = 100;
 
 /* ================= YARDIMCILAR ================= */
@@ -522,6 +522,14 @@ function drawBoard(B, bx, by) {
   } else if (!cur || mode === 'load') {
     ctx.strokeStyle = 'rgba(150,80,30,.18)'; ctx.lineWidth = 1;
     for (var i = 1; i < 9; i++) { ctx.beginPath(); ctx.moveTo(bx, by + B * i / 9); ctx.lineTo(bx + B, by + B * i / 9); ctx.stroke(); }
+    if (!cur) {
+      // boş tahta: nasıl sıraya girileceği yazsın
+      ctx.fillStyle = 'rgba(255,255,255,.6)'; rr(bx + B * .08, by + B * .3, B * .84, B * .4, B * .05); ctx.fill();
+      ctx.save(); ctx.globalAlpha = .8 + Math.sin(tClock * 3) * .2;
+      ctext('Yoruma', bx + B / 2, by + B * .4, B * .1, '#7a3f12', null, 0, B * .76);
+      ctext('BEN yaz!', bx + B / 2, by + B * .56, B * .16, '#7a3f12', null, 0, B * .76);
+      ctx.restore();
+    }
   }
 }
 function drawGrid(e, B, bx, by) {
@@ -654,7 +662,7 @@ function handle(m) {
   if (!m) return;
   if (m.type === 'chat') {
     var t = norm2(m.text);
-    if (BEN.test(t) || t === 'ben') enqueue(m, 'chat');
+    if (t === 'ben') enqueue(m, 'chat'); // sadece tek başına BEN yazılınca ("ben istemiyorum" sayılmaz)
   }
   else if (m.type === 'follow') enqueue(m, 'chat');
   else if (m.type === 'gift') enqueue(m, 'gift');
