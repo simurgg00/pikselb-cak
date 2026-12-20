@@ -59,7 +59,7 @@ const avatarOf = (u) => {
     if (Array.isArray(x)) { x.forEach((y) => grab(y, d + 1)); return; }
     if (typeof x === 'object') { ['urls', 'url', 'urlList', 'urllist'].forEach((k) => grab(x[k], d + 1)); }
   };
-  ['profilePicture', 'avatarLarger', 'avatarMedium', 'avatarThumb', 'profilePictureUrl'].forEach((k) => grab(u[k], 0));
+  ['avatarLarge', 'avatarLarger', 'avatarMedium', 'avatarThumb', 'profilePicture', 'profilePictureUrl'].forEach((k) => grab(u[k], 0));
   const fixed = urls.map((x) => x.replace(/\.heic(\?|$)/i, '.jpeg$1'));
   const best = fixed.find((x) => !/\.heic/i.test(x)) || '';
   if (!avatarLogged) { avatarLogged = true; console.log('AVATAR örnek:', urls.length, 'adet;', (best || 'YOK').slice(0, 140), '| alanlar:', Object.keys(u).slice(0, 25).join(',')); }
