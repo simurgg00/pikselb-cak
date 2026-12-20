@@ -18,12 +18,18 @@ const send = (o) => {
 const OK_HOST = /(^|\.)(tiktokcdn[\w-]*\.com|ibyteimg\.com|byteimg\.com|tiktokv\.com|tiktok\.com|muscdn\.com)$/i;
 app.get('/img', async (req, res) => {
   try {
-    const u = new URL(String(req.query.u || ''));
-    if (u.protocol !== 'https:' || !OK_HOST.test(u.hostname)) return res.status(400).end();
-    const r = await fetch(u, { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0' } });
-    if (!r.ok) return res.status(502).end();
+    let u = new URL(String(req.query.u || ''));
+    let r = null;
+    for (let hop = 0; hop < 4; hop++) {
+      if (u.protocol !== 'https:' || !OK_HOST.test(u.hostname)) { console.log('IMG reddedildi:', u.hostname); return res.status(400).end(); }
+      r = await fetch(u, { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0', referer: 'https://www.tiktok.com/' } });
+      const loc = r.headers.get('location');
+      if (r.status >= 300 && r.status < 400 && loc) { u = new URL(loc, u); continue; }
+      break;
+    }
+    if (!r.ok) { console.log('IMG hata:', r.status, u.hostname); return res.status(502).end(); }
     const ct = r.headers.get('content-type') || '';
-    if (!ct.startsWith('image/')) return res.status(415).end();
+    if (!ct.startsWith('image/')) { console.log('IMG tür hatası:', ct, u.hostname); return res.status(415).end(); }
     const buf = Buffer.from(await r.arrayBuffer());
     if (buf.length > 3e6) return res.status(413).end();
     res.set('content-type', ct);
@@ -31,6 +37,7 @@ app.get('/img', async (req, res) => {
     res.set('access-control-allow-origin', '*');
     res.send(buf);
   } catch (e) {
+    console.log('IMG istisna:', e.message || e);
     res.status(500).end();
   }
 });
