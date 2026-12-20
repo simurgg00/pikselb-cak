@@ -8,6 +8,9 @@ app.use(express.static('public'));
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
+wss.on('connection', () => console.log('WS bağlandı | toplam:', wss.clients.size));
+wss.on('close', () => console.log('WS kapandı'));
+
 const send = (o) => {
   const m = JSON.stringify(o);
   wss.clients.forEach((c) => { if (c.readyState === 1) c.send(m); });
@@ -73,8 +76,10 @@ function start() {
 
   t.on(WebcastEvent.CHAT, (d) => {
     const nick = who(d.user);
+    const txt = String(d.comment || '');
+    console.log('YORUM GELDİ:', nick, '=>', txt, '| aktif istemci:', wss.clients.size);
     if (!nick) return;
-    send({ type: 'chat', user: nick, avatar: avatarOf(d.user), text: String(d.comment || '') });
+    send({ type: 'chat', user: nick, avatar: avatarOf(d.user), text: txt });
   });
 
   if (WebcastEvent.FOLLOW) {
