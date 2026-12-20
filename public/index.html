@@ -47,6 +47,7 @@ var MAX_QUEUE = 100;
 /* ================= YARDIMCILAR ================= */
 var qs = new URLSearchParams(location.search);
 if (qs.get('test')) document.body.classList.add('test');
+var live = false; // sunucuya bağlıyken boşta kendi kendine demo oynatma
 var wsParam = qs.get('ws');
 var imgBase = wsParam ? wsParam.replace(/^ws/, 'http').replace(/\/$/, '') : '';
 
@@ -343,7 +344,7 @@ function finalCanvas(e) { return e.mstarted ? e.mbuf : e.buf; }
 /* ================= GÜNCELLE ================= */
 function update(dt) {
   tClock += dt;
-  if (mode === 'idle') startEntry(queue.length ? queue.shift() : makeFiller());
+  if (mode === 'idle' && (queue.length || !live)) startEntry(queue.length ? queue.shift() : makeFiller());
   if (mode === 'cut') {
     var e = cur;
     if (e.dropT < .55) { e.dropT += dt; return; }
@@ -659,9 +660,9 @@ function connect() {
   if (location.protocol.indexOf('http') !== 0 && !wsParam) { document.body.classList.add('test'); return; }
   var s;
   try { s = new WebSocket(url); } catch (e) { return; }
-  s.onopen = function () { if (!qs.get('test')) document.body.classList.remove('test'); };
+  s.onopen = function () { live = true; if (!qs.get('test')) document.body.classList.remove('test'); };
   s.onmessage = function (ev) { try { handle(JSON.parse(ev.data)); } catch (e) {} };
-  s.onclose = function () { document.body.classList.add('test'); setTimeout(connect, 3000); };
+  s.onclose = function () { live = false; document.body.classList.add('test'); setTimeout(connect, 3000); };
 }
 connect();
 
