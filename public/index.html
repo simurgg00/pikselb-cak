@@ -617,7 +617,7 @@ function drawTiles() {
     ctx.font = '700 ' + nf + 'px Arial';
     for (var q = 0; q < nm.length; q++) ctx.fillText(nm[q], x + tw / 2, y + th * (nm.length === 1 ? .3 : .2 + q * .17));
     ctx.font = '700 ' + tw * .25 + 'px Arial';
-    ctx.fillText(T.mosaic ? '32²' : T.n + 'x' + T.n, x + tw / 2, y + th * .76);
+    ctx.fillText(T.mosaic ? '32²' : T.n + 'x' + T.n, x + tw / 2, y + th * .76, tw * .9);
   }
 }
 function render(dt) {
@@ -650,9 +650,13 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 /* ================= BAĞLANTI ================= */
+// Yorumda tek başına "ben" kelimesi geçerse sıraya girer (bence, benim gibi kelimeler sayılmaz).
+var BEN = /(^| )ben( |$)/;
+function norm2(t) { return String(t || '').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]+/g, ' ').trim(); }
 function handle(m) {
   if (!m) return;
-  if (m.type === 'chat' || m.type === 'follow') enqueue(m, 'chat');
+  if (m.type === 'chat') { if (BEN.test(norm2(m.text))) enqueue(m, 'chat'); }
+  else if (m.type === 'follow') enqueue(m, 'chat');
   else if (m.type === 'gift') enqueue(m, 'gift');
 }
 function connect() {
@@ -680,7 +684,7 @@ var tp = document.getElementById('tp'), seq = 0, myPhoto = '', lastUser = 'ben';
   };
   function go() {
     var t = (inp.value || '').trim() || 'ben'; lastUser = t;
-    handle({ type: 'chat', user: t, avatar: myPhoto }); inp.value = '';
+    handle({ type: 'chat', user: t, avatar: myPhoto, text: 'ben' }); inp.value = '';
   }
   send.onclick = go;
   inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
@@ -690,7 +694,7 @@ function fake(kind, gift, giftId, dia, cnt, same) {
   return function () {
     var u = same ? lastUser : names[seq++ % names.length] + (100 + seq);
     lastUser = u;
-    handle(kind === 'chat' ? { type: 'chat', user: u, avatar: myPhoto } : kind === 'follow' ? { type: 'follow', user: u, avatar: myPhoto } : { type: 'gift', user: u, avatar: myPhoto, gift: gift, giftId: giftId, diamonds: dia, count: cnt || 1 });
+    handle(kind === 'chat' ? { type: 'chat', user: u, avatar: myPhoto, text: 'ben' } : kind === 'follow' ? { type: 'follow', user: u, avatar: myPhoto } : { type: 'gift', user: u, avatar: myPhoto, gift: gift, giftId: giftId, diamonds: dia, count: cnt || 1 });
   };
 }
 [['Yorum', fake('chat')], ['Takip', fake('follow')], ['Gül', fake('gift', 'Gül', 5655, 1)], ['Parmak kalp', fake('gift', 'Parmak kalp', 5487, 5)],
