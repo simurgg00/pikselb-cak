@@ -31,8 +31,8 @@ var S = 256; // kaynak fotoğraf çözünürlüğü (en yüksek seviye)
 // Seviyeler (oyunun anlatımındaki gibi). coin = bu jeton ve üstü bu seviyeyi açar.
 // names = hediyenin adı (küçük harf, boşluksuz). Adı tutmayan hediyeler jetonuyla aynı işi yapar.
 var TIERS = [
-  { n: 16,  name: 'Quick Chop',     gift: 'Takip Yorum',    coin: 0,    names: ['takip', 'follow'] },
-  { n: 32,  name: 'Chop',           gift: 'Gül',            coin: 1,    names: ['gül', 'rose'], ids: [5655] },
+  { n: 16,  name: 'Hızlı Doğra',    gift: 'Takip Yorum',    coin: 0,    names: ['takip', 'follow'] },
+  { n: 32,  name: 'Doğra',          gift: 'Gül',            coin: 1,    names: ['gül', 'rose'], ids: [5655] },
   { n: 64,  name: 'İnce Doğranmış', gift: 'Parmak Kalbi',   coin: 5,    names: ['parmakkalp', 'parmakkalbi', 'fingerheart'], ids: [5487] },
   { n: 128, name: 'Süper Güzel',    gift: 'Parfüm',         coin: 20,   names: ['parfüm', 'parfum', 'perfume'] },
   { n: 128, name: 'Altın Portre',   gift: 'Donut',          coin: 30,   names: ['donut', 'donat', 'çörek', 'corek'], gold: true },
@@ -577,10 +577,11 @@ function drawCounter(B, by) {
   ctx.strokeStyle = '#5a2e12'; ctx.lineWidth = size * .26;
   ctx.fillStyle = '#ffd34a'; ctx.strokeText(a, x0, y); ctx.fillText(a, x0, y);
   ctx.fillStyle = '#fff'; ctx.strokeText(b, x0 + wa + gap, y); ctx.fillText(b, x0 + wa + gap, y);
-  if (queue.length) {
-    ctx.font = '700 ' + Math.max(11, size * .55) + 'px Arial'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.9)';
-    ctx.fillText('Sırada ' + queue.length + ' kişi', W / 2, y + size * 1.05);
-  }
+  var hint = (queue.length ? 'Sırada ' + queue.length + ' kişi  •  ' : '') + 'Sıraya girmek için yorum yaz: BEN';
+  var hs = Math.max(12, size * .62);
+  ctx.font = '700 ' + hs + 'px Arial';
+  var hw = ctx.measureText(hint).width; if (hw > W * .92) hs *= W * .92 / hw;
+  outlined(hint, W / 2, y + size * 1.1, hs);
 }
 var giftCache = {};
 function giftImg(name) {
