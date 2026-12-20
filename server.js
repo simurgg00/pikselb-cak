@@ -74,7 +74,7 @@ function start() {
   t.on(WebcastEvent.CHAT, (d) => {
     const nick = who(d.user);
     if (!nick) return;
-    send({ type: 'chat', user: nick, avatar: avatarOf(d.user) });
+    send({ type: 'chat', user: nick, avatar: avatarOf(d.user), text: String(d.comment || '') });
   });
 
   if (WebcastEvent.FOLLOW) {
