@@ -13,11 +13,13 @@ body.test #tp{display:flex}
 #tp input[type=text]{min-height:34px;padding:0 10px;border:0;border-radius:6px;font:16px Arial,sans-serif;width:150px}
 #tp label{min-height:34px;display:inline-flex;align-items:center;padding:0 10px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font:700 12px Arial,sans-serif}
 #tp button{min-height:34px;padding:0 10px;border:0;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font:700 12px Arial,sans-serif}
+#fs{position:fixed;right:8px;top:8px;z-index:6;width:40px;height:40px;border:0;border-radius:8px;background:rgba(0,0,0,.45);color:#fff;font:700 20px Arial,sans-serif;line-height:40px;padding:0;display:none;opacity:.75}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="tp"></div>
+<button id="fs" aria-label="Tam ekran">⛶</button>
 <script src="gift-images.js"></script>
 <script>
 (function () {
@@ -696,6 +698,21 @@ function fake(kind, gift, giftId, dia, cnt, same) {
  ['Aynı kişi +Donut', fake('gift', 'Donut', 0, 30, 1, true)], ['Aynı kişi +Çay', fake('gift', 'Çay', 0, 50, 1, true)]
 ].forEach(function (b) { var el = document.createElement('button'); el.textContent = b[0]; el.onclick = b[1]; tp.appendChild(el); });
 window.__game = { handle: handle, state: function () { return { mode: mode, queue: queue.length, N: cur && cur.N, ti: cur && cur.ti, filler: cur && cur.filler, cuts: cur && cur.ready ? cutsDone(cur) : 0, hist: history.length }; } };
+})();
+</script>
+<script>
+(function(){
+var b=document.getElementById('fs'),d=document.documentElement;
+var req=d.requestFullscreen||d.webkitRequestFullscreen;
+if(!b||!req)return;
+b.style.display='block';
+function on(){return document.fullscreenElement||document.webkitFullscreenElement;}
+b.onclick=function(){
+  try{ if(on()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);} else {req.call(d);} }catch(e){}
+};
+function sync(){b.style.display=on()?'none':'block';}
+document.addEventListener('fullscreenchange',sync);
+document.addEventListener('webkitfullscreenchange',sync);
 })();
 </script>
 </body>
