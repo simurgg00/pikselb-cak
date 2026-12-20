@@ -76,8 +76,8 @@ function start() {
 
   t.on(WebcastEvent.CHAT, (d) => {
     const nick = who(d.user);
-    const txt = String(d.comment || '');
-    console.log('YORUM GELDİ:', nick, '=>', txt, '| aktif istemci:', wss.clients.size);
+    const txt = String(d.comment || d.text || d.content || (d.common && d.common.describe) || '');
+    console.log('YORUM GELDİ:', nick, '=>', txt, '| aktif istemci:', wss.clients.size, '| alanlar:', Object.keys(d).join(','));
     if (!nick) return;
     send({ type: 'chat', user: nick, avatar: avatarOf(d.user), text: txt });
   });
