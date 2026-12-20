@@ -36,12 +36,12 @@ var TIERS = [
   { n: 64,  name: 'İnce Doğranmış', gift: 'Parmak Kalbi',   coin: 5,    names: ['parmakkalp', 'parmakkalbi', 'fingerheart'], ids: [5487] },
   { n: 128, name: 'Süper Güzel',    gift: 'Parfüm',         coin: 20,   names: ['parfüm', 'parfum', 'perfume'] },
   { n: 128, name: 'Altın Portre',   gift: 'Donut',          coin: 30,   names: ['donut', 'donat', 'çörek', 'corek'], gold: true },
-  { n: 256, name: 'Şaheser',        gift: 'Çay',            coin: 50,  names: ['çay', 'cay', 'tea'] }
+  { n: 256, name: 'Şaheser',        gift: 'Çay',            coin: 50,   names: ['çay', 'cay', 'tea'] }
 ];
 var TIER_ICON = { 1: 'Gül', 2: 'Parmak kalp', 3: 'Parfüm', 4: 'Donut', 5: 'Çay' }; // gift-images.js içinde resmi olanlar
 var CUT_SECONDS = { 16: 2.2, 32: 3, 64: 4, 128: 4.8, 256: 5.4 }; // bir fotoğrafın kesilme süresi
 var HOLD_SECONDS = 2.8;   // fotoğraf bitince ekranda kalma süresi
-var RECENT_SECONDS = 60;  // aynı kişi sadece yorumla tekrar sıraya girmesin
+var RECENT_SECONDS = 10;  // aynı kişi sadece yorumla tekrar sıraya girmesin (test için 10sn)
 var MAX_QUEUE = 100;
 
 /* ================= YARDIMCILAR ================= */
@@ -125,7 +125,6 @@ function pushQueue(q) {
   if (queue.length > MAX_QUEUE) queue.length = MAX_QUEUE;
 }
 function sortQueue() {
-  // Hediye her zaman önce kesilir; kendi içinde büyük seviye önce, sonra gelme sırası.
   queue.sort(function (a, b) {
     var ga = tiOf(a) > 0 ? 1 : 0, gb = tiOf(b) > 0 ? 1 : 0;
     if (ga !== gb) return gb - ga;
@@ -302,7 +301,6 @@ function regrid(e, newN) {
 function cutsDone(e) { return (e.xb.length - 1) + (e.yb.length - 1) - 2; }
 function isComplete(e) { return e.xb.length - 1 >= e.N && e.yb.length - 1 >= e.N; }
 
-// Aynı kişi fotoğrafı panodayken tekrar hediye atarsa baştan başlamaz, yerinde incelir.
 function tryUpgrade(e, ti) {
   if (!e.ready) { applyTier(e, ti); return true; }
   var T = TIERS[ti];
@@ -599,7 +597,6 @@ function drawTiles() {
   var curT = cur ? cur.ti : 1;
   for (var i = 0; i < n; i++) {
     var x = x0 + i * (tw + gap), T = TIERS[i], on = i === curT;
-    // üstte hediye resmi (varsa) ya da adı
     var key = TIER_ICON[i], drew = false;
     if (key && window.GIFTIMG && window.GIFTIMG[key]) {
       var im = giftImg(key);
@@ -651,12 +648,14 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 /* ================= BAĞLANTI ================= */
-// Yorumda tek başına "ben" kelimesi geçerse sıraya girer (bence, benim gibi kelimeler sayılmaz).
 var BEN = /(^| )ben( |$)/;
 function norm2(t) { return String(t || '').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]+/g, ' ').trim(); }
 function handle(m) {
   if (!m) return;
-  if (m.type === 'chat') { if (BEN.test(norm2(m.text))) enqueue(m, 'chat'); }
+  if (m.type === 'chat') {
+    var t = norm2(m.text);
+    if (BEN.test(t) || t === 'ben') enqueue(m, 'chat');
+  }
   else if (m.type === 'follow') enqueue(m, 'chat');
   else if (m.type === 'gift') enqueue(m, 'gift');
 }
