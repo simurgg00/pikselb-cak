@@ -52,13 +52,20 @@ const streaks = {};
 const who = (u) => (u && (u.uniqueId || u.nickname || (u.userId && String(u.userId)))) || '';
 const avatarOf = (u) => {
   if (!u) return '';
-  const p = u.profilePicture;
-  let list = [];
-  if (p) { if (p.url) list.push(p.url); if (Array.isArray(p.urls)) list = list.concat(p.urls); }
-  if (u.profilePictureUrl) list.push(u.profilePictureUrl);
-  list = list.filter((x) => typeof x === 'string' && x && !/\.heic/i.test(x));
-  return list[0] || '';
+  const urls = [];
+  const grab = (x, d) => {
+    if (!x || d > 4) return;
+    if (typeof x === 'string') { if (/^https?:\/\//i.test(x)) urls.push(x); return; }
+    if (Array.isArray(x)) { x.forEach((y) => grab(y, d + 1)); return; }
+    if (typeof x === 'object') { ['urls', 'url', 'urlList', 'urllist'].forEach((k) => grab(x[k], d + 1)); }
+  };
+  ['profilePicture', 'avatarLarger', 'avatarMedium', 'avatarThumb', 'profilePictureUrl'].forEach((k) => grab(u[k], 0));
+  const fixed = urls.map((x) => x.replace(/\.heic(\?|$)/i, '.jpeg$1'));
+  const best = fixed.find((x) => !/\.heic/i.test(x)) || '';
+  if (!avatarLogged) { avatarLogged = true; console.log('AVATAR örnek:', urls.length, 'adet;', (best || 'YOK').slice(0, 140), '| alanlar:', Object.keys(u).slice(0, 25).join(',')); }
+  return best;
 };
+let avatarLogged = false;
 
 function start() {
   retrying = false;
